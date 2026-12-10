@@ -136,6 +136,7 @@ possivel_conversao as(
     and date(lc.DT_HR_ATENDIMENTO) between date(u.DT_ATENDIMENTO)
     and date_add(date(u.DT_ATENDIMENTO), interval 1 day)
     and lc.ORIGEM_ATEND not in ('EMERGENCIA ADULTO', 'EMERGENCIA INFANTIL')
+    where lc.ATENDIMENTO is not null
     qualify row_number() over(
         partition by lc.ATENDIMENTO
         order by timestamp_diff(lc.DT_HR_ATENDIMENTO, u.DT_HR_TOTEM_RECEP, minute) asc
