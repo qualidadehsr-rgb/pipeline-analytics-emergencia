@@ -41,9 +41,11 @@ origem do atendimento de internação é uma das origens válidas da emergência
 
 **Valor 0:** Sem internação vinculada com origem válida.
 
-**Relação com `fl_suspeito_conversao`:** As duas flags são mutuamente exclusivas.
-Um atendimento nunca terá ambas como 1 simultaneamente — a origem do atendimento
-determina em qual das duas CTEs o registro se encaixa.
+**Relação com `fl_suspeito_conversao`:** As duas flags têm critérios independentes
+no código: `fl_conversao` olha internações com origem válida da emergência e
+`fl_suspeito_conversao` olha internações com origem inválida na mesma janela. Em
+geral não coincidem, mas nada no modelo impede que um atendimento tenha as duas
+(por exemplo, uma internação com origem válida e outra com origem inválida na janela).
 
 ---
 
@@ -56,7 +58,7 @@ das válidas da emergência).
 **Regra:** Mesmo critério de JOIN que `fl_conversao`, mas com origem **não**
 pertencente às origens válidas da emergência.
 
-**Valor 1:** Internação vinculada com origem inválida — caso investigável.
+**Valor 1:** Existe pelo menos uma internação vinculada com origem inválida — caso investigável. Desde 10/12/2026 a flag só vale 1 quando essa internação existe de fato: antes, um atendimento sem nenhuma internação suspeita podia receber `fl_suspeito_conversao = 1` por uma falha no CTE `possivel_conversao` (partição nula no `QUALIFY ROW_NUMBER()`), o que enviava casos falsos para a curadoria.
 
 **Valor 0:** Sem internação suspeita vinculada.
 
@@ -659,3 +661,4 @@ unicidade (`atend_PA`, `competencia`) passam.
 | 2026-10-30 | `fl_retorno_48h` deixa de contar CID `-` (total do período de 655 para 612). Definição da flag corrigida: ela marca o atendimento que gerou o retorno, e a janela é de 2 dias de calendário. Página 4: campos de horário, de próxima visita e `cod_cid`; padronização de nomes; `MOTIVO_ALTA` nulo vira `NÃO INFORMADO` |
 | 2026-11-04 | Página 4: `cod_cid` passa a mostrar `NÃO INFORMADO` quando o CID é `-`; novas colunas `ordem_turno`, `faixa_hora_2h`, `faixa_retorno`, `ordem_faixa_retorno` e `status_evasao`; bloco renomeado para "Onde o evadido passa mais tempo", sem a permanência total |
 | 2026-11-05 | Página 4 concluída no Power BI. O visual de retorno após evasão filtra `NÃO RETORNOU` e a regra dos 30 dias de seguimento foi abandonada. Pendências registradas: grupo CID duplicado (`circulatório`) e recontagem do MESMO CID |
+| 2026-12-10 | Correção do falso suspeito de conversão: o CTE `possivel_conversao` passa a filtrar `lc.ATENDIMENTO is not null`, e `fl_suspeito_conversao` só marca atendimentos com internação de origem inválida de fato. `fl_conversao` e a taxa de conversão não mudam. Texto sobre a relação entre `fl_conversao` e `fl_suspeito_conversao` ajustado: os critérios são independentes no código |
